@@ -1,0 +1,60 @@
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+fps = 25;
+opening = 40;
+frame_count = 150;
+refresh_rate = 50;
+if (Plymouth.SetRefreshRate) {
+    Plymouth.SetRefreshRate(fps);
+    refresh_rate = fps;
+}
+
+for (i = 0; i < frame_count; i++)
+    frames[i] = Image("pollen-" + i + ".png");
+
+cycle_ticks = frame_count * refresh_rate / fps;
+tick = 0;
+if (Plymouth.GetMode() != "boot")
+    tick = opening * refresh_rate / fps;
+flower = Sprite(frames[Math.Int(tick * fps / refresh_rate)]);
+
+fun center_flower() {
+    flower.SetPosition(Window.GetX() + (Window.GetWidth() - frames[0].GetWidth()) / 2,
+                       Window.GetY() + (Window.GetHeight() - frames[0].GetHeight()) / 2, 0);
+}
+center_flower();
+if (Plymouth.SetDisplayHotplugFunction)
+    Plymouth.SetDisplayHotplugFunction(center_flower);
+
+fun animate() {
+    global.tick = (tick + 1) % cycle_ticks;
+    flower.SetImage(frames[Math.Int(tick * fps / refresh_rate)]);
+}
+Plymouth.SetRefreshFunction(animate);
+
+# No text during normal playback. Only show interactive requests from Plymouth.
+answer = Sprite();
+fun show_question(prompt, entry) {
+    label = Image.Text(prompt + "  " + entry, 0.94, 0.94, 0.94, 1, "Sans 13");
+    if (!label) return;
+    width = Window.GetWidth() - 48;
+    if (label.GetWidth() > width)
+        label = label.Scale(width, Math.Int(label.GetHeight() * width / label.GetWidth()));
+    answer.SetImage(label);
+    answer.SetPosition(Window.GetX() + (Window.GetWidth() - label.GetWidth()) / 2,
+                       Window.GetY() + Window.GetHeight() / 2 + 134, 1);
+    answer.SetOpacity(1);
+}
+fun show_password(prompt, bullets) {
+    dots = "";
+    for (n = 0; n < bullets; n++)
+        dots += "•";
+    show_question(prompt, dots);
+}
+fun normal() {
+    answer.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(normal);
+Plymouth.SetDisplayQuestionFunction(show_question);
+Plymouth.SetDisplayPasswordFunction(show_password);

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Pollen
+Description=The Pollen flower opens at startup
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/pollen
+ScriptFile=/usr/share/plymouth/themes/pollen/pollen.script
